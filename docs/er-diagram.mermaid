@@ -1,0 +1,95 @@
+erDiagram
+    FAMILY {
+        uuid id PK
+        varchar name
+        timestamp created_at
+    }
+
+    USER {
+        uuid id PK
+        uuid family_id FK
+        varchar name
+        varchar email
+        varchar password_hash
+        enum role "PARENT | CHILD | GUARDIAN"
+        date birth_date
+        int balance_minutes
+        enum preferred_language "PT_BR | EN"
+        timestamp created_at
+        boolean is_active
+    }
+
+    TASK {
+        uuid id PK
+        uuid family_id FK
+        uuid created_by FK
+        varchar title
+        text description
+        enum category "CHORES | READING | PHYSICAL | SCHOOL"
+        enum type "PUBLIC | INDIVIDUAL | GROUP"
+        int reward_minutes
+        boolean is_active
+        timestamp created_at
+    }
+
+    TASK_ASSIGNMENT {
+        uuid id PK
+        uuid task_id FK
+        uuid user_id FK
+        int reward_minutes
+        enum status "AVAILABLE | IN_PROGRESS | PENDING_APPROVAL | APPROVED | REJECTED"
+        timestamp completed_at
+        timestamp reviewed_at
+        uuid reviewed_by FK
+        text rejection_comment
+    }
+
+    BALANCE_TRANSACTION {
+        uuid id PK
+        uuid user_id FK
+        enum type "TASK_REWARD | BONUS | PENALTY | GAME_SESSION"
+        int amount_minutes
+        varchar description
+        uuid reference_id
+        uuid created_by FK
+        timestamp created_at
+    }
+
+    GAME_SESSION {
+        uuid id PK
+        uuid user_id FK
+        timestamp started_at
+        timestamp ended_at
+        int duration_minutes
+        enum end_reason "MANUAL | BALANCE_EMPTY | DAILY_LIMIT"
+    }
+
+    DAILY_LIMIT {
+        uuid id PK
+        uuid user_id FK
+        int limit_minutes
+        uuid updated_by FK
+        timestamp updated_at
+    }
+
+    NOTIFICATION {
+        uuid id PK
+        uuid user_id FK
+        enum type "TASK_COMPLETED | TASK_APPROVED | TASK_REJECTED"
+        varchar title
+        text body
+        uuid reference_id
+        boolean is_read
+        timestamp created_at
+    }
+
+    FAMILY ||--o{ USER : "possui"
+    FAMILY ||--o{ TASK : "possui"
+    USER ||--o{ TASK_ASSIGNMENT : "recebe"
+    TASK ||--o{ TASK_ASSIGNMENT : "gera"
+    TASK_ASSIGNMENT }o--|| USER : "revisada por"
+    USER ||--o{ BALANCE_TRANSACTION : "possui"
+    USER ||--o{ GAME_SESSION : "realiza"
+    USER ||--|| DAILY_LIMIT : "possui"
+    USER ||--o{ NOTIFICATION : "recebe"
+    USER ||--o{ TASK : "cria"

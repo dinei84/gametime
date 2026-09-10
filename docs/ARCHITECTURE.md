@@ -1,0 +1,201 @@
+# Arquitetura do Sistema — GameTime
+
+---
+
+## Visão Geral
+
+O GameTime adota o padrão **Monolito Modular** — uma única aplicação Spring Boot organizada internamente em módulos com fronteiras e responsabilidades bem definidas.
+
+> Para a justificativa desta decisão, consulte [decisions/ADR-001.md](decisions/ADR-001.md).
+
+---
+
+## Diagrama de Arquitetura
+
+```
+┌─────────────────────────────────────────────────┐
+│                   FRONTEND                       │
+│                React + Vite                      │
+│     Componentes │ Rotas │ Estado │ i18n           │
+└────────────────────┬────────────────────────────┘
+                     │ HTTP / REST (JSON)
+                     │ JWT no header Authorization
+┌────────────────────▼────────────────────────────┐
+│                   BACKEND                        │
+│               Spring Boot 3                      │
+│                                                  │
+│  ┌───────────┐ ┌───────────┐ ┌───────────────┐  │
+│  │ mod-auth  │ │ mod-user  │ │   mod-task    │  │
+│  └───────────┘ └───────────┘ └───────────────┘  │
+│  ┌───────────┐ ┌───────────┐                    │
+│  │ mod-game  │ │ mod-notif │                    │
+│  └───────────┘ └───────────┘                    │
+└────────────────────┬────────────────────────────┘
+                     │ JPA / Hibernate
+┌────────────────────▼────────────────────────────┐
+│               BANCO DE DADOS                     │
+│               PostgreSQL 16                      │
+│     Migrations gerenciadas pelo Flyway           │
+└─────────────────────────────────────────────────┘
+```
+
+---
+
+## Módulos do Backend
+
+### mod-auth
+Responsável por tudo relacionado a autenticação e autorização.
+
+- Registro e login de usuários
+- Geração e validação de tokens JWT
+- Controle de acesso por perfil (RBAC: `PARENT`, `GUARDIAN`, `CHILD`)
+- Refresh token
+
+### mod-user
+Responsável pela gestão de usuários e famílias.
+
+- Criação e gerenciamento de famílias
+- Cadastro de perfis de filhos
+- Convite de responsáveis externos
+- Gerenciamento de perfil e preferências
+
+### mod-task
+Responsável pelo ciclo de vida completo das tarefas.
+
+- Criação de tarefas (`PUBLIC`, `INDIVIDUAL`, `GROUP`)
+- Listagem e filtragem de tarefas por filho
+- Registro de conclusão pelo filho
+- Aprovação e rejeição pelo pai/responsável
+- Workflow de status: `AVAILABLE → IN_PROGRESS → PENDING_APPROVAL → APPROVED | REJECTED`
+
+### mod-game
+Responsável pelo controle de saldo e sessões de jogo.
+
+- Timer de jogo em tempo real
+- Desconto de saldo por sessão
+- Controle de limite diário por filho
+- Ajustes manuais de saldo (bônus e punição)
+- Registro de todas as transações de saldo (ledger)
+
+### mod-notif
+Responsável pelo disparo e controle de notificações.
+
+- Notificação ao pai quando filho registra tarefa
+- Notificação ao filho quando tarefa é aprovada ou rejeitada
+- Marcação de notificações como lidas
+
+---
+
+## Camadas Internas de Cada Módulo
+
+Todos os módulos seguem o mesmo padrão de camadas:
+
+```
+┌─────────────────────────────────────┐
+│           Controller                │  ← Recebe requisições HTTP, valida entrada
+├─────────────────────────────────────┤
+│            Service                  │  ← Executa regras de negócio
+├─────────────────────────────────────┤
+│          Repository                 │  ← Acesso ao banco via JPA
+├─────────────────────────────────────┤
+│            Entity                   │  ← Representação da tabela (POO)
+├─────────────────────────────────────┤
+│             DTO                     │  ← Objeto de transferência para o front
+└─────────────────────────────────────┘
+```
+
+**Regra:** camadas só se comunicam com a camada imediatamente abaixo. Controller nunca acessa Repository diretamente.
+
+---
+
+## Padrões Adotados
+
+| Padrão | Onde é aplicado |
+|---|---|
+| **RBAC** | Controle de acesso por perfil em todos os endpoints |
+| **JWT** | Autenticação stateless entre front e back |
+| **Repository Pattern** | Abstração do banco via Spring Data JPA |
+| **DTO Pattern** | Separação entre entidade de banco e contrato de API |
+| **Ledger Pattern** | Rastreabilidade total do saldo em `balance_transaction` |
+| **Soft Delete** | `is_active` em `users` e `task` ao invés de deleção física |
+| **Workflow de Status** | Máquina de estados nas tarefas via `assignment_status` |
+
+---
+
+## Estrutura de Pastas do Backend
+
+```
+backend/
+├── src/main/java/com/gametime/
+│   ├── GameTimeApplication.java
+│   ├── config/                    ← Configurações globais (Security, CORS, etc.)
+│   ├── shared/                    ← Classes compartilhadas entre módulos
+│   │   ├── exception/
+│   │   └── response/
+│   ├── modules/
+│   │   ├── auth/
+│   │   │   ├── controller/
+│   │   │   ├── service/
+│   │   │   ├── repository/
+│   │   │   ├── entity/
+│   │   │   └── dto/
+│   │   ├── user/
+│   │   ├── task/
+│   │   ├── game/
+│   │   └── notif/
+│   └── infra/                     ← Integrações externas futuras
+├── src/main/resources/
+│   ├── application.yml
+│   └── db/migration/              ← Scripts Flyway (V1__, V2__, ...)
+└── pom.xml
+```
+
+---
+
+## Estrutura de Pastas do Frontend
+
+```
+frontend/
+├── src/
+│   ├── main.jsx
+│   ├── App.jsx
+│   ├── assets/
+│   ├── components/                ← Componentes reutilizáveis
+│   ├── pages/                     ← Páginas por rota
+│   ├── hooks/                     ← Custom hooks
+│   ├── services/                  ← Chamadas à API REST
+│   ├── store/                     ← Estado global
+│   ├── locales/                   ← Arquivos de i18n (pt-BR, en)
+│   └── styles/
+├── index.html
+└── vite.config.js
+```
+
+---
+
+## Fluxo de Autenticação
+
+```
+1. Usuário envia e-mail + senha → POST /auth/login
+2. Backend valida credenciais e retorna { accessToken, refreshToken }
+3. Frontend armazena tokens
+4. Cada requisição envia: Authorization: Bearer <accessToken>
+5. Backend valida o token e extrai o perfil do usuário (PARENT | GUARDIAN | CHILD)
+6. Spring Security bloqueia endpoints que o perfil não tem acesso
+```
+
+---
+
+## Walking Skeleton — Próximo Marco
+
+O Walking Skeleton é o conjunto mínimo que prova que todas as peças se conectam:
+
+```
+[ ] 1. Repositório Git + Gitflow configurado
+[ ] 2. Docker Compose com PostgreSQL rodando localmente
+[ ] 3. Spring Boot inicializa e conecta ao banco
+[ ] 4. Flyway executa as migrations automaticamente
+[ ] 5. Endpoint POST /auth/register funcionando
+[ ] 6. Endpoint POST /auth/login retornando JWT
+[ ] 7. React + Vite chamando esses endpoints com sucesso
+```
