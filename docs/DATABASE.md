@@ -9,6 +9,17 @@
 
 Migrations versionadas com **Flyway** — cada alteração no schema é um arquivo `V{n}__descricao.sql` commitado no repositório.
 
+## Extensões Necessárias
+
+O schema depende de duas extensões do PostgreSQL, habilitadas no topo do `V1__create_tables.sql`:
+
+| Extensão | Por quê |
+|---|---|
+| `pgcrypto` | Fornece `gen_random_uuid()`, usada como default de toda chave primária (ver [ADR-003](decisions/ADR-003.md)) |
+| `btree_gist` | Permite operator classes B-tree dentro de índices GiST. Sem ela, a constraint `chk_one_active_session` de `game_session` não pode combinar `user_id WITH =` (uuid) e `tsrange WITH &&` no mesmo índice (ver [ADR-005](decisions/ADR-005.md)) |
+
+---
+
 ---
 
 ## Entidades e Atributos
