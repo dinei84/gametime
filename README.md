@@ -82,7 +82,7 @@ O sistema segue o padrão **Monolito Modular** — uma única aplicação Spring
 ## Como Iniciar o Projeto
 
 > ⚠️ Esta seção é preenchida progressivamente durante o Walking Skeleton.
-> Status atual: **banco de dados pronto** (OS-002). Backend e frontend ainda não existem.
+> Status atual: **banco + backend prontos** (OS-003). O frontend ainda não existe.
 
 ### Pré-requisitos
 
@@ -133,7 +133,35 @@ Para apagar tudo, **inclusive os dados**: `docker compose down -v`.
 
 ### 4. Iniciar o backend
 
-> 🔲 Disponível a partir da OS-003.
+Carregue as variáveis do `.env` na sessão do terminal e suba a aplicação:
+
+```bash
+set -a && source .env && set +a
+cd backend
+./mvnw spring-boot:run
+```
+
+O Flyway aplica as migrations automaticamente no boot. A aplicação sobe em
+`http://localhost:8080`.
+
+Verifique se está no ar e conectada ao banco:
+
+```bash
+curl http://localhost:8080/actuator/health
+```
+
+Resposta esperada: `"status":"UP"` com o componente `db` também `UP`.
+
+#### Testes
+
+```bash
+cd backend
+./mvnw test      # unitários (*Test.java)
+./mvnw verify    # unitários + integração (*IT.java, sobem um PostgreSQL via Testcontainers)
+```
+
+> Os testes de integração exigem Docker em execução — o Testcontainers cria o banco sozinho,
+> independente do `docker compose`.
 
 ### 5. Iniciar o frontend
 
@@ -153,6 +181,7 @@ Para apagar tudo, **inclusive os dados**: `docker compose down -v`.
 | [ADR-002](docs/decisions/ADR-002.md) | DT: PostgreSQL como banco de dados |
 | [ADR-003](docs/decisions/ADR-003.md) | DT: UUID como chave primária |
 | [ADR-004](docs/decisions/ADR-004.md) | DT: Padrão Ledger para saldo de horas |
+| [ADR-005](docs/decisions/ADR-005.md) | DT: Correção da migration V1 antes da primeira aplicação |
 
 ---
 

@@ -1,0 +1,50 @@
+# =============================================================
+# GameTime — configuração da aplicação
+#
+# As credenciais vêm do ambiente e nunca ficam versionadas.
+# Antes de rodar, carregue o .env da raiz do projeto:
+#   set -a && source ../.env && set +a
+# =============================================================
+
+spring:
+  application:
+    name: gametime
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:gametime}
+    username: ${POSTGRES_USER:gametime}
+    password: ${POSTGRES_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    # O schema é criado exclusivamente pelo Flyway (ver ADR-002 e DATABASE.md).
+    # 'validate' garante que o Hibernate nunca altere tabelas por conta própria.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    # Nunca fazer baseline automático: se o histórico divergir, é para falhar alto.
+    baseline-on-migrate: false
+    validate-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.flywaydb: INFO

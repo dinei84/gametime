@@ -8,6 +8,11 @@
 -- Habilita extensão para geração de UUIDs
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
+-- Habilita operator classes B-tree dentro de índices GiST.
+-- Necessária para a constraint chk_one_active_session em game_session,
+-- que combina "user_id WITH =" (uuid) e "tsrange WITH &&" no mesmo índice GiST.
+CREATE EXTENSION IF NOT EXISTS "btree_gist";
+
 -- =============================================================
 -- ENUMS
 -- =============================================================
