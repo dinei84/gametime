@@ -1,0 +1,29 @@
+# =============================================================
+# GameTime — Ambiente de desenvolvimento local
+# Sobe apenas o banco de dados. Backend e frontend rodam no host.
+# =============================================================
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: gametime-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - gametime-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Cifrão duplo: a expansão acontece dentro do container, não no host.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  gametime-pgdata:
+    name: gametime-pgdata

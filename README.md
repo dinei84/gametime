@@ -81,24 +81,63 @@ O sistema segue o padrão **Monolito Modular** — uma única aplicação Spring
 
 ## Como Iniciar o Projeto
 
-> ⚠️ Esta seção será preenchida durante o Walking Skeleton.
+> ⚠️ Esta seção é preenchida progressivamente durante o Walking Skeleton.
+> Status atual: **banco de dados pronto** (OS-002). Backend e frontend ainda não existem.
+
+### Pré-requisitos
+
+| Ferramenta | Versão mínima |
+|---|---|
+| Docker + Docker Compose | 24+ / v2 |
+| Java (JDK) | 21 |
+| Maven | 3.8 |
+| Node.js | 20 |
+
+### 1. Clonar o repositório
 
 ```bash
-# 1. Clonar o repositório
-git clone https://github.com/seu-usuario/gametime.git
-
-# 2. Subir o banco de dados
-docker-compose up -d
-
-# 3. Iniciar o backend
-cd backend
-./mvnw spring-boot:run
-
-# 4. Iniciar o frontend
-cd frontend
-npm install
-npm run dev
+git clone https://github.com/dinei84/gametime.git
+cd gametime
 ```
+
+### 2. Configurar as variáveis de ambiente
+
+```bash
+cp .env.example .env
+```
+
+Edite o `.env` e defina uma senha em `POSTGRES_PASSWORD`. O arquivo `.env` não é versionado.
+
+### 3. Subir o banco de dados
+
+```bash
+docker compose up -d
+```
+
+Aguarde o container ficar `healthy` — o backend depende disso para iniciar:
+
+```bash
+docker compose ps
+```
+
+O status esperado é `Up (healthy)`. Para acompanhar os logs: `docker compose logs -f db`.
+
+Para conectar ao banco pelo terminal:
+
+```bash
+docker compose exec db psql -U gametime -d gametime
+```
+
+Para parar o banco preservando os dados: `docker compose down`.
+Para apagar tudo, **inclusive os dados**: `docker compose down -v`.
+
+### 4. Iniciar o backend
+
+> 🔲 Disponível a partir da OS-003.
+
+### 5. Iniciar o frontend
+
+> 🔲 Disponível a partir da OS-005.
 
 ---
 
