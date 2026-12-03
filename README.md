@@ -82,7 +82,7 @@ O sistema segue o padrão **Monolito Modular** — uma única aplicação Spring
 ## Como Iniciar o Projeto
 
 > ⚠️ Esta seção é preenchida progressivamente durante o Walking Skeleton.
-> Status atual: **banco + backend prontos** (OS-003). O frontend ainda não existe.
+> Status atual: **banco + backend com autenticação prontos** (OS-004). O frontend ainda não existe.
 
 ### Pré-requisitos
 
@@ -106,7 +106,17 @@ cd gametime
 cp .env.example .env
 ```
 
-Edite o `.env` e defina uma senha em `POSTGRES_PASSWORD`. O arquivo `.env` não é versionado.
+Edite o `.env` e defina:
+
+- `POSTGRES_PASSWORD` — senha do banco local
+- `JWT_SECRET` — segredo de assinatura dos tokens, **mínimo 32 caracteres**. Gere um com:
+
+```bash
+openssl rand -base64 48
+```
+
+O arquivo `.env` não é versionado. A aplicação se recusa a subir sem `JWT_SECRET` ou com um
+segredo curto demais — não existe valor padrão embutido no código.
 
 ### 3. Subir o banco de dados
 
@@ -151,6 +161,30 @@ curl http://localhost:8080/actuator/health
 ```
 
 Resposta esperada: `"status":"UP"` com o componente `db` também `UP`.
+
+### Endpoints de autenticação
+
+| Método | Rota | Acesso | O que faz |
+|---|---|---|---|
+| `POST` | `/auth/register` | público | Cria a conta familiar e o usuário `PARENT`, devolvendo o token (US01) |
+| `POST` | `/auth/login` | público | Autentica e devolve o token (US01, US03) |
+| `GET` | `/auth/me` | **token** | Identidade do usuário autenticado |
+
+Qualquer outra rota é protegida por padrão.
+
+Criar uma conta:
+
+```bash
+curl -X POST http://localhost:8080/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"familyName":"Família Silva","name":"Dinei","email":"dinei@example.com","password":"senha-forte-123"}'
+```
+
+Usar o token devolvido:
+
+```bash
+curl http://localhost:8080/auth/me -H "Authorization: Bearer <accessToken>"
+```
 
 #### Testes
 
