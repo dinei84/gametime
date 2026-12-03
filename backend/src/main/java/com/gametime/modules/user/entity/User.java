@@ -41,8 +41,13 @@ public class User {
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    @Column(name = "email", nullable = false, unique = true, length = 150)
+    /** Credencial de PARENT e GUARDIAN. Nulo para CHILD — ver ADR-006. */
+    @Column(name = "email", unique = true, length = 150)
     private String email;
+
+    /** Credencial de CHILD. Nulo para PARENT e GUARDIAN — ver ADR-006. */
+    @Column(name = "username", unique = true, length = 50)
+    private String username;
 
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
@@ -73,12 +78,37 @@ public class User {
         // exigido pelo JPA
     }
 
-    public User(Family family, String name, String email, String passwordHash, UserRole role) {
+    private User(Family family, String name, String passwordHash, UserRole role) {
         this.family = family;
         this.name = name;
-        this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
+    }
+
+    /**
+     * Cria um usuário que entra por e-mail: {@code PARENT} ou {@code GUARDIAN}.
+     *
+     * <p>Os dois construtores de fábrica existem para que seja impossível montar um
+     * usuário sem credencial de login. A constraint {@code chk_user_credential_by_role}
+     * garante o mesmo no banco; aqui a garantia é em tempo de compilação.</p>
+     */
+    public static User withEmail(Family family, String name, String email,
+                                 String passwordHash, UserRole role) {
+        if (role == UserRole.CHILD) {
+            throw new IllegalArgumentException("CHILD entra por username, não por e-mail");
+        }
+        User user = new User(family, name, passwordHash, role);
+        user.email = email;
+        return user;
+    }
+
+    /** Cria um filho, que entra por usuário (US02, US03). */
+    public static User child(Family family, String name, String username,
+                             String passwordHash, LocalDate birthDate) {
+        User user = new User(family, name, passwordHash, UserRole.CHILD);
+        user.username = username;
+        user.birthDate = birthDate;
+        return user;
     }
 
     public UUID getId() {
@@ -95,6 +125,15 @@ public class User {
 
     public String getEmail() {
         return email;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    /** O identificador que o usuário digita no login: e-mail ou usuário. */
+    public String getLoginIdentifier() {
+        return email != null ? email : username;
     }
 
     public String getPasswordHash() {

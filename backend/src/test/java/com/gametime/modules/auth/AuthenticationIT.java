@@ -97,7 +97,7 @@ class AuthenticationIT {
 
         login("login@example.com", "senha-errada")
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("E-mail ou senha inválidos"));
+                .andExpect(jsonPath("$.message").value("Usuário ou senha inválidos"));
     }
 
     @Test
@@ -179,14 +179,14 @@ class AuthenticationIT {
                         """.formatted(familyName, name, email, password)));
     }
 
-    private org.springframework.test.web.servlet.ResultActions login(String email, String password)
+    private org.springframework.test.web.servlet.ResultActions login(String identifier, String password)
             throws Exception {
 
         return mockMvc.perform(post("/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"email":"%s","password":"%s"}
-                        """.formatted(email, password)));
+                        {"identifier":"%s","password":"%s"}
+                        """.formatted(identifier, password)));
     }
 
     private String responseBody(org.springframework.test.web.servlet.ResultActions actions)

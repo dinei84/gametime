@@ -12,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -31,9 +32,15 @@ import java.util.List;
  *
  * <p>Tudo é negado por padrão: só as rotas listadas explicitamente em
  * {@code permitAll()} ficam abertas. Qualquer endpoint novo nasce protegido.</p>
+ *
+ * <p>{@code @EnableMethodSecurity} liga o {@code @PreAuthorize} nos controllers. A
+ * autorização por papel vive lá, e não em mais regras de URL aqui, porque a partir da
+ * Sprint 1 pai e filho acessam os mesmos recursos com permissões diferentes — algo que
+ * um padrão de URL não sabe distinguir.</p>
  */
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @EnableConfigurationProperties({JwtProperties.class, CorsProperties.class})
 public class SecurityConfig {
 
