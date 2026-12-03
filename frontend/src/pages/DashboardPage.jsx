@@ -55,6 +55,9 @@ export function DashboardPage() {
           <Link className="action" to="/children">
             Gerenciar filhos
           </Link>
+          <Link className="action" to="/tasks">
+            Tarefas
+          </Link>
         </nav>
       )}
 

@@ -27,4 +27,14 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      * é ele que impede que uma família alcance os dados de outra.</p>
      */
     List<User> findByFamilyIdAndRoleOrderByNameAsc(UUID familyId, UserRole role);
+
+    /**
+     * Busca um usuário de um papel <b>dentro</b> de uma família (US05b).
+     *
+     * <p>A família entra na cláusula em vez de ser conferida depois de carregar o usuário.
+     * A diferença importa: um pai que aponte uma tarefa para o filho de outra família
+     * recebe "não encontrado", e não um objeto que o código precisaria lembrar de
+     * validar.</p>
+     */
+    Optional<User> findByIdAndFamilyIdAndRole(UUID id, UUID familyId, UserRole role);
 }

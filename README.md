@@ -184,6 +184,21 @@ usuário, no mesmo campo. A resolução acontece num ponto só, no `GameTimeUser
 A família vem sempre do token, nunca do corpo da requisição — um `familyId` enviado no JSON
 é ignorado. Com um token de `CHILD`, as duas rotas respondem **403**.
 
+### Endpoints de tarefas
+
+| Método | Rota | Acesso | O que faz |
+|---|---|---|---|
+| `POST` | `/tasks` | **token `PARENT`** | Cria uma tarefa `PUBLIC` ou `INDIVIDUAL` (US05a, US05b) |
+| `GET` | `/tasks` | **token `PARENT`** | Lista paginada das tarefas da própria família |
+
+Uma tarefa `PUBLIC` nasce sem nenhum filho vinculado — é a ausência de vínculo que a mantém
+disponível para todos ([ADR-007](docs/decisions/ADR-007.md)). Uma `INDIVIDUAL` nasce já
+vinculada ao filho escolhido, que precisa ser da própria família.
+
+A listagem é paginada por `?page=` e `?size=`. O tamanho máximo é imposto pelo servidor
+(`spring.data.web.pageable.max-page-size`, 50): pedir uma página gigante devolve 50 itens,
+nunca a tabela inteira.
+
 Qualquer outra rota é protegida por padrão.
 
 Criar uma conta:
@@ -207,6 +222,15 @@ curl -X POST http://localhost:8080/children \
   -H "Authorization: Bearer <accessToken>" \
   -H "Content-Type: application/json" \
   -d '{"name":"Joana","username":"joana.silva","password":"jogo123","birthDate":"2015-04-22"}'
+```
+
+Criar uma tarefa pública:
+
+```bash
+curl -X POST http://localhost:8080/tasks \
+  -H "Authorization: Bearer <accessToken>" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Lavar a louça","category":"CHORES","type":"PUBLIC","rewardMinutes":30}'
 ```
 
 O filho entra com o usuário, no mesmo endpoint de login do pai:
@@ -256,6 +280,7 @@ cp .env.example .env.local
 | `/login` | público | Entrar (US01, US03) |
 | `/dashboard` | **token** | Painel com os dados de `GET /auth/me`; ramifica por papel (US03) |
 | `/children` | **token `PARENT`** | Cadastrar e listar filhos (US02) |
+| `/tasks` | **token `PARENT`** | Criar e listar tarefas (US05a, US05b) |
 
 Acessar `/dashboard` sem sessão redireciona para `/login`. O token fica no `localStorage`,
 então recarregar a página não derruba a sessão — a identidade é sempre reconfirmada no
@@ -281,6 +306,7 @@ os testes de integração verificam.
 | [ADR-004](docs/decisions/ADR-004.md) | DT: Padrão Ledger para saldo de horas |
 | [ADR-005](docs/decisions/ADR-005.md) | DT: Correção da migration V1 antes da primeira aplicação |
 | [ADR-006](docs/decisions/ADR-006.md) | DT: Identidade de login do filho — coluna `username` |
+| [ADR-007](docs/decisions/ADR-007.md) | DT: Quando nasce uma linha de `task_assignment` |
 
 ---
 

@@ -50,6 +50,13 @@ main {
   align-items: flex-start;
   justify-content: center;
   padding: 2rem 1rem;
+  /*
+    Uma página pode ter mais de um card — formulário e lista, por exemplo. Sem o wrap
+    eles disputam a mesma linha e estouram a largura no celular, que é exatamente o que
+    o RNF01 proíbe. Com ele, ficam lado a lado quando há espaço e empilham quando não há.
+  */
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .card {
@@ -89,7 +96,8 @@ label {
   color: var(--muted);
 }
 
-input {
+input,
+select {
   padding: 0.65rem 0.75rem;
   border-radius: 8px;
   border: 1px solid var(--border);
@@ -98,12 +106,14 @@ input {
   font-size: 1rem;
 }
 
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
-input[aria-invalid='true'] {
+input[aria-invalid='true'],
+select[aria-invalid='true'] {
   border-color: var(--danger);
 }
 
@@ -287,8 +297,82 @@ h2 {
   font-size: 1.1rem;
 }
 
+/* ---------- Lista de tarefas (US05a, US05b) ---------- */
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.task-list li {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(108, 124, 255, 0.05);
+  display: grid;
+  gap: 0.4rem;
+}
+
+.task-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.task-head .reward {
+  color: var(--accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.task-description {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.tag {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.pager button {
+  width: auto;
+  margin: 0;
+}
+
 @media (max-width: 480px) {
   .card {
     padding: 1.25rem;
+  }
+
+  .pager {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }

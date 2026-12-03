@@ -5,6 +5,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { TasksPage } from './pages/TasksPage';
 
 export function App() {
   return (
@@ -26,11 +27,12 @@ export function App() {
 
           {/*
             Área administrativa. A lista de papéis espelha o @PreAuthorize do
-            ChildController: só PARENT. Divergir daqui faria o responsável ver a
-            tela e tomar 403 ao salvar.
+            ChildController e do TaskController: só PARENT. Divergir daqui faria o
+            responsável ver a tela e tomar 403 ao salvar.
           */}
           <Route element={<ProtectedRoute roles={['PARENT']} />}>
             <Route path="/children" element={<ChildrenPage />} />
+            <Route path="/tasks" element={<TasksPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />
