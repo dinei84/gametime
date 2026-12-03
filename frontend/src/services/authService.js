@@ -8,11 +8,16 @@ export function register({ familyName, name, email, password }) {
   });
 }
 
-/** US01, US03 — autentica e devolve o token. */
-export function login({ email, password }) {
+/**
+ * US01, US03 — autentica e devolve o token.
+ *
+ * `identifier` é o e-mail, para pai e responsável, ou o usuário, para o filho.
+ * Um único endpoint atende os dois papéis — ver ADR-006.
+ */
+export function login({ identifier, password }) {
   return request('/auth/login', {
     method: 'POST',
-    body: { email, password },
+    body: { identifier, password },
   });
 }
 

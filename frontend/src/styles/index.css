@@ -213,6 +213,80 @@ code {
   font-size: 0.95em;
 }
 
+/* ---------- Sucesso (US02: confirmação de cadastro de filho) ---------- */
+
+.success {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(108, 124, 255, 0.12);
+  border: 1px solid rgba(108, 124, 255, 0.35);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+/* ---------- Ações do painel ---------- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.action {
+  flex: 1 1 12rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.action:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Lista de filhos (US02) ---------- */
+
+.child-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.child-list li {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(108, 124, 255, 0.05);
+  display: grid;
+  gap: 0.35rem;
+}
+
+.child-list strong {
+  margin-right: 0.5rem;
+}
+
+.child-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+}
+
 @media (max-width: 480px) {
   .card {
     padding: 1.25rem;

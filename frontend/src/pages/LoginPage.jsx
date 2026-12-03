@@ -7,7 +7,7 @@ export function LoginPage() {
   const { signIn, isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ identifier: '', password: '' });
   const [fieldErrors, setFieldErrors] = useState({});
   const [message, setMessage] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -46,14 +46,20 @@ export function LoginPage() {
       <p className="subtitle">Acesse sua conta do GameTime.</p>
 
       <form onSubmit={handleSubmit} noValidate>
+        {/*
+          Um único campo para pai e filho: o pai digita e-mail, o filho digita seu
+          usuário. O tipo é "text", não "email", senão a validação do navegador
+          recusaria o usuário do filho antes de a requisição sair.
+        */}
         <FormField
-          label="E-mail"
-          name="email"
-          type="email"
-          value={form.email}
+          label="E-mail ou usuário"
+          name="identifier"
+          type="text"
+          value={form.identifier}
           onChange={handleChange}
-          error={fieldErrors.email}
-          autoComplete="email"
+          error={fieldErrors.identifier}
+          hint="Pai e responsável entram com o e-mail. Filho entra com o usuário."
+          autoComplete="username"
         />
         <FormField
           label="Senha"
