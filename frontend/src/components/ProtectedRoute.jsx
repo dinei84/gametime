@@ -1,6 +1,12 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
+/** Texto da recusa conforme quem pode entrar — a mensagem segue os papéis, não o contrário. */
+const DENIAL_BY_ROLE = {
+  PARENT: 'Esta área é exclusiva de pais e mães.',
+  CHILD: 'Esta área é dos filhos.',
+};
+
 /**
  * Portão das rotas privadas.
  *
@@ -24,10 +30,12 @@ export function ProtectedRoute({ roles }) {
   }
 
   if (roles && !roles.includes(user.role)) {
+    const denial = roles.length === 1 ? DENIAL_BY_ROLE[roles[0]] : null;
+
     return (
       <section className="card">
         <h1>Sem permissão</h1>
-        <p className="subtitle">Esta área é exclusiva de pais e mães.</p>
+        <p className="subtitle">{denial ?? 'Esta área não é para o seu perfil.'}</p>
         <p className="switch">
           <Link to="/dashboard">Voltar ao meu painel</Link>
         </p>

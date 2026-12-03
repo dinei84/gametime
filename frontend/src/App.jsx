@@ -3,6 +3,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { ChildrenPage } from './pages/ChildrenPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
+import { MyTasksPage } from './pages/MyTasksPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { TasksPage } from './pages/TasksPage';
@@ -33,6 +34,11 @@ export function App() {
           <Route element={<ProtectedRoute roles={['PARENT']} />}>
             <Route path="/children" element={<ChildrenPage />} />
             <Route path="/tasks" element={<TasksPage />} />
+          </Route>
+
+          {/* Área do filho. Espelha o @PreAuthorize do ChildTaskController: só CHILD. */}
+          <Route element={<ProtectedRoute roles={['CHILD']} />}>
+            <Route path="/my-tasks" element={<MyTasksPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

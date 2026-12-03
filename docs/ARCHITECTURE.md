@@ -75,6 +75,9 @@ Responsável pelo ciclo de vida completo das tarefas.
 > `INDIVIDUAL`. O momento em que o vínculo tarefa–filho nasce está no
 > [ADR-007](decisions/ADR-007.md). O tipo `GROUP` é recusado pela API até a US05c decidir
 > as regras de rateio.
+>
+> Entregue na OS-008: o lado do filho, em `/my-tasks` — ver, pegar e concluir. Falta a
+> revisão do pai e o crédito de saldo, que são a OS-009.
 
 ### mod-game
 Responsável pelo controle de saldo e sessões de jogo.
@@ -237,10 +240,14 @@ nenhuma linha de `task_assignment` apontando para ela. Essa escolha, registrada 
 [ADR-007](decisions/ADR-007.md), evita um status novo no enum, evita apagar linhas de
 histórico e evita duplicar o tipo da tarefa dentro do vínculo só para permitir um índice.
 
-A corrida entre dois filhos pela mesma tarefa será resolvida com bloqueio pessimista da
-linha da tarefa na OS-008, onde reivindicar entra. Como a regra vive na Service e não numa
-constraint, ela exige um teste de concorrência de verdade — duas requisições ao mesmo
-tempo, não duas chamadas em sequência.
+A corrida entre dois filhos pela mesma tarefa é resolvida com bloqueio pessimista da linha
+da tarefa (`SELECT … FOR UPDATE`), entregue na OS-008. Como a regra vive na Service e não
+numa constraint, ela exige um teste de concorrência de verdade: o `TaskClaimRaceIT` dispara
+cinco requisições HTTP simultâneas contra um servidor real.
+
+Esse teste foi verificado pelo avesso antes de ser aceito — com o travamento removido, os
+cinco filhos recebem 200 e a tarefa fica com cinco donos. Um teste de concorrência que
+passaria dos dois jeitos não garante nada.
 
 ### Identidade de login (OS-006)
 

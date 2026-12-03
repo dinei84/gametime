@@ -91,6 +91,38 @@ public class TaskAssignment {
         return new TaskAssignment(task, child, task.getRewardMinutes(), AssignmentStatus.AVAILABLE);
     }
 
+    /**
+     * Vínculo criado quando um filho reivindica uma tarefa pública (US07a).
+     *
+     * <p>Nasce já em {@code IN_PROGRESS}, e não em {@code AVAILABLE}: a existência desta
+     * linha é o que tira a tarefa da lista dos outros filhos, então um estado intermediário
+     * em que ela existe sem ninguém estar trabalhando seria um estado sem significado.</p>
+     */
+    public static TaskAssignment claimedBy(Task task, User child) {
+        return new TaskAssignment(task, child, task.getRewardMinutes(), AssignmentStatus.IN_PROGRESS);
+    }
+
+    /**
+     * Registra a conclusão pelo filho (US07): a tarefa passa a aguardar a revisão do pai.
+     *
+     * <p>Só vale a partir de {@code AVAILABLE} ou {@code IN_PROGRESS}. Chamar de novo quando
+     * já está pendente devolve {@code false}, e é assim que o "não pode concluir duas vezes"
+     * do critério de aceitação é garantido no próprio objeto, e não só na Service.</p>
+     */
+    public boolean markCompleted() {
+        if (status != AssignmentStatus.AVAILABLE && status != AssignmentStatus.IN_PROGRESS) {
+            return false;
+        }
+        status = AssignmentStatus.PENDING_APPROVAL;
+        completedAt = LocalDateTime.now();
+        return true;
+    }
+
+    /** Se o filho ainda pode agir sobre este vínculo — ou seja, se ele não foi revisado. */
+    public boolean isOpen() {
+        return status == AssignmentStatus.AVAILABLE || status == AssignmentStatus.IN_PROGRESS;
+    }
+
     public UUID getId() {
         return id;
     }

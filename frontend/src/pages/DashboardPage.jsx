@@ -47,9 +47,16 @@ export function DashboardPage() {
       </dl>
 
       {isChild ? (
-        <p className="note">
-          Seu saldo cresce quando um responsável aprova as tarefas que você concluir.
-        </p>
+        <>
+          <p className="note">
+            Seu saldo cresce quando um responsável aprova as tarefas que você concluir.
+          </p>
+          <nav className="actions">
+            <Link className="action" to="/my-tasks">
+              Minhas tarefas
+            </Link>
+          </nav>
+        </>
       ) : (
         <nav className="actions">
           <Link className="action" to="/children">
