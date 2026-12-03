@@ -71,6 +71,11 @@ Responsável pelo ciclo de vida completo das tarefas.
 - Aprovação e rejeição pelo pai/responsável
 - Workflow de status: `AVAILABLE → IN_PROGRESS → PENDING_APPROVAL → APPROVED | REJECTED`
 
+> Entregue na OS-007: criação e listagem (`POST /tasks`, `GET /tasks`), tipos `PUBLIC` e
+> `INDIVIDUAL`. O momento em que o vínculo tarefa–filho nasce está no
+> [ADR-007](decisions/ADR-007.md). O tipo `GROUP` é recusado pela API até a US05c decidir
+> as regras de rateio.
+
 ### mod-game
 Responsável pelo controle de saldo e sessões de jogo.
 
@@ -224,6 +229,18 @@ Consequência que precisou de tratamento explícito: o `AccessDeniedException` d
 `@PreAuthorize` é lançado de dentro do controller, então o `@RestControllerAdvice` o vê
 antes do `ExceptionTranslationFilter` do Spring Security. Sem um handler dedicado, o
 catch-all transformaria **403 em 500**. O handler existe e o `ChildManagementIT` o verifica.
+
+### Disponibilidade por ausência (OS-007)
+
+Uma tarefa `PUBLIC` não tem campo dizendo se está livre: ela está livre enquanto não houver
+nenhuma linha de `task_assignment` apontando para ela. Essa escolha, registrada no
+[ADR-007](decisions/ADR-007.md), evita um status novo no enum, evita apagar linhas de
+histórico e evita duplicar o tipo da tarefa dentro do vínculo só para permitir um índice.
+
+A corrida entre dois filhos pela mesma tarefa será resolvida com bloqueio pessimista da
+linha da tarefa na OS-008, onde reivindicar entra. Como a regra vive na Service e não numa
+constraint, ela exige um teste de concorrência de verdade — duas requisições ao mesmo
+tempo, não duas chamadas em sequência.
 
 ### Identidade de login (OS-006)
 
