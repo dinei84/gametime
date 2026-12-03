@@ -92,9 +92,9 @@
 | US06 | Listar tarefas disponíveis | 2 | ✅ Concluída | OS-008 |
 | US07 | Marcar tarefa como concluída | 3 | ✅ Concluída | OS-008 |
 | US07a | Reivindicar tarefa pública | 2 | ✅ Concluída | OS-008 |
-| US08 | Aprovar ou rejeitar tarefa | 3 | 🔲 Pendente | — |
-| US10 | Visualizar saldo | 2 | 🔲 Pendente | — |
-| **Total** | | **29 pts** | **18 pts entregues** | |
+| US08 | Aprovar ou rejeitar tarefa | 3 | ✅ Concluída | OS-009 |
+| US10 | Visualizar saldo | 2 | ✅ Concluída | OS-009 |
+| **Total** | | **29 pts** | **23 pts entregues** | |
 
 ### Dívidas abertas na Sprint 1
 
@@ -102,6 +102,7 @@
 |---|---|---|
 | **US01 — e-mail de confirmação** | Critério de aceitação da US01 | Não entregue. Não existe infraestrutura de e-mail no projeto. Enquanto isso, a US01 está **parcialmente** satisfeita: a conta é criada e já autentica, mas ninguém confirma o endereço. Precisa de decisão antes do fechamento da sprint — entregar, adiar formalmente ou retirar o critério. |
 | **Refresh token** | OS-004 | O token expira e o usuário é deslogado sem aviso. Aceito conscientemente no Walking Skeleton. |
+| **`GUARDIAN` não aprova tarefas** | OS-009, RF01 | O RF01 diz que o responsável convidado aprova tarefas. Não existe fluxo de convite (US04), então nenhum guardião pode ser criado e a permissão ficaria sem teste. A revisão está em `TaskReviewController`, separada de criar e listar, justamente para que essa linha mude sozinha quando a US04 entrar. |
 | ~~US05a — "some da lista dos demais"~~ | Critério de aceitação da US05a | **Resolvida.** A US07a foi puxada para a Sprint 1 por decisão do PO e entregue na OS-008, somando 2 pontos à sprint (27 → 29). A exclusividade está sob teste de concorrência real. |
 
 ---
@@ -169,7 +170,7 @@
 | Sprint | Foco | Points | Status |
 |---|---|---|---|
 | Sprint 0 | Walking Skeleton | — | ✅ Concluído (tag `v0.1.0`) |
-| Sprint 1 | Fluxo principal | 29 | 🚧 Em andamento — 18/29 pts (US02, US03, US05a, US05b, US06, US07, US07a) |
+| Sprint 1 | Fluxo principal | 29 | 🚧 Em andamento — 23/29 pts; falta apenas a dívida da US01 |
 | Sprint 2 | Timer e controle de jogo | 28 | 🔲 Pendente |
 | Sprint 3 | Tarefas avançadas e histórico | 26 | 🔲 Pendente |
 | Sprint 4 | Notificações e responsável | 15 | 🔲 Pendente |

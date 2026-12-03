@@ -76,8 +76,10 @@ Responsável pelo ciclo de vida completo das tarefas.
 > [ADR-007](decisions/ADR-007.md). O tipo `GROUP` é recusado pela API até a US05c decidir
 > as regras de rateio.
 >
-> Entregue na OS-008: o lado do filho, em `/my-tasks` — ver, pegar e concluir. Falta a
-> revisão do pai e o crédito de saldo, que são a OS-009.
+> Entregue na OS-008: o lado do filho, em `/my-tasks` — ver, pegar e concluir.
+>
+> Entregue na OS-009: a revisão do responsável e o crédito de saldo. O ciclo da tarefa está
+> fechado de ponta a ponta.
 
 ### mod-game
 Responsável pelo controle de saldo e sessões de jogo.
@@ -87,6 +89,9 @@ Responsável pelo controle de saldo e sessões de jogo.
 - Controle de limite diário por filho
 - Ajustes manuais de saldo (bônus e punição)
 - Registro de todas as transações de saldo (ledger)
+
+> Entregue na OS-009: o ledger e o `BalanceService`, o único caminho pelo qual o saldo se
+> move. Timer, limite diário e ajustes manuais continuam pendentes.
 
 ### mod-notif
 Responsável pelo disparo e controle de notificações.
@@ -248,6 +253,30 @@ cinco requisições HTTP simultâneas contra um servidor real.
 Esse teste foi verificado pelo avesso antes de ser aceito — com o travamento removido, os
 cinco filhos recebem 200 e a tarefa fica com cinco donos. Um teste de concorrência que
 passaria dos dois jeitos não garante nada.
+
+### Movimentação de saldo (OS-009)
+
+O saldo só se move pelo `BalanceService`, em `mod-game`. Ele faz as duas escritas que o
+[ADR-004](decisions/ADR-004.md) exige — a soma em `users.balance_minutes` e a linha imutável
+em `balance_transaction` — e exige uma transação já aberta (`Propagation.MANDATORY`), para
+que um crédito não possa sobreviver à aprovação que o originou.
+
+As duas escritas que decidem algo são **condicionais**, não lidas antes (ADR-008):
+
+| Fato | Condição que o protege |
+|---|---|
+| a conclusão passou a revisada | `AND status = 'PENDING_APPROVAL'` |
+| o saldo do filho mudou | `AND balance_minutes + :delta >= 0` |
+
+A regra geral que fica para o resto do projeto: **se a decisão depende só da linha que você
+vai escrever, condicione o `UPDATE`; se depende de outras linhas, trave** — que é o caso da
+reivindicação no ADR-007.
+
+Os dois testes de corrida do `TaskApprovalRaceIT` foram verificados pelo avesso, como o da
+reivindicação. Sem a condição, cinco aprovações simultâneas creditam cinco vezes; com
+leitura-soma-escrita no lugar da soma atômica, quatro tarefas aprovadas juntas rendem o
+valor de uma. O `TaskApprovalIT` ainda reconcilia `SUM(balance_transaction)` com
+`users.balance_minutes`, que é a promessa de recuperação do ADR-004 sob verificação.
 
 ### Identidade de login (OS-006)
 
