@@ -65,15 +65,15 @@
 
 | Tarefa | Status |
 |---|---|
-| Repositório Git criado com Gitflow configurado | 🔲 |
-| .gitignore para Java e Node | 🔲 |
-| Docker Compose com PostgreSQL rodando localmente | 🔲 |
-| Projeto Spring Boot criado com dependências corretas | 🔲 |
-| Flyway rodando as migrations automaticamente | 🔲 |
-| Endpoint POST /auth/register funcionando | 🔲 |
-| Endpoint POST /auth/login retornando JWT | 🔲 |
-| Projeto React + Vite criado com roteamento base | 🔲 |
-| React chamando os endpoints com sucesso | 🔲 |
+| Repositório Git criado com Gitflow configurado | ✅ |
+| .gitignore para Java e Node | ✅ |
+| Docker Compose com PostgreSQL rodando localmente | ✅ |
+| Projeto Spring Boot criado com dependências corretas | ✅ |
+| Flyway rodando as migrations automaticamente | ✅ |
+| Endpoint POST /auth/register funcionando | ✅ |
+| Endpoint POST /auth/login retornando JWT | ✅ |
+| Projeto React + Vite criado com roteamento base | ✅ |
+| React chamando os endpoints com sucesso | ✅ |
 
 ---
 
@@ -159,8 +159,8 @@
 
 | Sprint | Foco | Points | Status |
 |---|---|---|---|
-| Sprint 0 | Walking Skeleton | — | 🔲 Próximo |
-| Sprint 1 | Fluxo principal | 27 | 🔲 Pendente |
+| Sprint 0 | Walking Skeleton | — | ✅ Concluído |
+| Sprint 1 | Fluxo principal | 27 | 🔲 Próxima |
 | Sprint 2 | Timer e controle de jogo | 28 | 🔲 Pendente |
 | Sprint 3 | Tarefas avançadas e histórico | 26 | 🔲 Pendente |
 | Sprint 4 | Notificações e responsável | 15 | 🔲 Pendente |

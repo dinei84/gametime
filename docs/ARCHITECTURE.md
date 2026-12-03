@@ -207,16 +207,19 @@ acesso imediatamente, sem esperar o token expirar.
 
 ---
 
-## Walking Skeleton — Próximo Marco
+## Walking Skeleton — Concluído
 
 O Walking Skeleton é o conjunto mínimo que prova que todas as peças se conectam:
 
 ```
-[ ] 1. Repositório Git + Gitflow configurado
-[ ] 2. Docker Compose com PostgreSQL rodando localmente
-[ ] 3. Spring Boot inicializa e conecta ao banco
-[ ] 4. Flyway executa as migrations automaticamente
-[ ] 5. Endpoint POST /auth/register funcionando
-[ ] 6. Endpoint POST /auth/login retornando JWT
-[ ] 7. React + Vite chamando esses endpoints com sucesso
+[x] 1. Repositório Git + Gitflow configurado          (OS-001)
+[x] 2. Docker Compose com PostgreSQL rodando          (OS-002)
+[x] 3. Spring Boot inicializa e conecta ao banco      (OS-003)
+[x] 4. Flyway executa as migrations automaticamente   (OS-003)
+[x] 5. Endpoint POST /auth/register funcionando       (OS-004)
+[x] 6. Endpoint POST /auth/login retornando JWT       (OS-004)
+[x] 7. React + Vite chamando esses endpoints          (OS-005)
 ```
+
+✅ **Concluído.** Todas as camadas da arquitetura estão conectadas e provadas de ponta a
+ponta. O projeto está pronto para a Sprint 1.

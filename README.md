@@ -82,7 +82,7 @@ O sistema segue o padrão **Monolito Modular** — uma única aplicação Spring
 ## Como Iniciar o Projeto
 
 > ⚠️ Esta seção é preenchida progressivamente durante o Walking Skeleton.
-> Status atual: **banco + backend com autenticação prontos** (OS-004). O frontend ainda não existe.
+> Status atual: **Walking Skeleton concluído** — banco, backend com autenticação e frontend conectados ponta a ponta.
 
 ### Pré-requisitos
 
@@ -199,7 +199,35 @@ cd backend
 
 ### 5. Iniciar o frontend
 
-> 🔲 Disponível a partir da OS-005.
+Em outro terminal, com o backend já rodando:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+A aplicação sobe em `http://localhost:5173`. A porta é fixa de propósito: é a origem
+liberada no CORS do backend (`gametime.cors.allowed-origins`).
+
+Se o backend não estiver em `http://localhost:8080`, crie um `.env.local`:
+
+```bash
+cd frontend
+cp .env.example .env.local
+```
+
+#### Rotas do frontend
+
+| Rota | Acesso | Tela |
+|---|---|---|
+| `/register` | público | Criar conta familiar (US01) |
+| `/login` | público | Entrar (US01, US03) |
+| `/dashboard` | **token** | Painel com os dados de `GET /auth/me` |
+
+Acessar `/dashboard` sem sessão redireciona para `/login`. O token fica no `localStorage`,
+então recarregar a página não derruba a sessão — a identidade é sempre reconfirmada no
+backend, nunca lida do conteúdo do token no navegador.
 
 ---
 
@@ -228,8 +256,8 @@ cd backend
 | Priorização e Story Points | ✅ Concluído |
 | Definição de Arquitetura | ✅ Concluído |
 | Modelagem do Banco de Dados | ✅ Concluído |
-| Walking Skeleton | 🔲 Próximo |
-| Sprint 1 | 🔲 Pendente |
+| Walking Skeleton | ✅ Concluído |
+| Sprint 1 | 🔲 Próxima |
 | Sprint 2 | 🔲 Pendente |
 | Sprint 3 | 🔲 Pendente |
 | Sprint 4 | 🔲 Pendente |
