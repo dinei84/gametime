@@ -184,6 +184,27 @@ frontend/
 6. Spring Security bloqueia endpoints que o perfil não tem acesso
 ```
 
+### Estado da implementação (OS-004)
+
+O access token está implementado; o **refresh token ainda não**. A OS-004 entregou o
+fluxo mínimo do Walking Skeleton: `POST /auth/register`, `POST /auth/login` e um
+endpoint protegido `GET /auth/me`.
+
+| Decisão | Valor |
+|---|---|
+| Algoritmo de assinatura | HS512 (HMAC-SHA), chave simétrica |
+| `subject` do token | id do usuário (UUID), não o e-mail — o e-mail pode mudar |
+| Claims adicionais | `role` e `familyId` |
+| Expiração | configurável em `gametime.jwt.expiration-minutes`, default 120 |
+| Hash de senha | BCrypt com força 12 |
+| Autorização padrão | `anyRequest().authenticated()` — endpoint novo nasce protegido |
+
+O filtro JWT relê o usuário no banco a cada requisição em vez de confiar apenas nas claims.
+Isso custa uma query, mas faz com que um perfil desativado (`is_active = false`) perca o
+acesso imediatamente, sem esperar o token expirar.
+
+> O refresh token fica pendente para a Sprint 1, junto com as US02 e US03.
+
 ---
 
 ## Walking Skeleton — Próximo Marco

@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Prova que o Flyway executa a migration V1 contra um PostgreSQL 16 real e limpo,
  * criando o schema completo descrito em docs/DATABASE.md.
  */
-@SpringBootTest
+@SpringBootTest(properties = "gametime.jwt.secret=segredo-de-teste-com-mais-de-32-caracteres-para-hs256")
 @Testcontainers
 @DisplayName("Flyway migration on a clean PostgreSQL 16 database")
 class FlywayMigrationIT {
