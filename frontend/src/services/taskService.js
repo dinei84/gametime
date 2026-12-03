@@ -31,3 +31,19 @@ export function createTask(token, { title, description, category, type, rewardMi
     },
   });
 }
+
+/**
+ * US08 — aprova a conclusão e credita o saldo do filho.
+ *
+ * Pode falhar com 409 quando a tarefa já foi revisada — por outro responsável
+ * ou por um clique repetido. O backend credita uma vez só de qualquer jeito;
+ * aqui basta mostrar o aviso e recarregar.
+ */
+export function approveTask(token, taskId) {
+  return request(`/tasks/${taskId}/approve`, { method: 'POST', token });
+}
+
+/** US08 — rejeita a conclusão. Nada é creditado. */
+export function rejectTask(token, taskId) {
+  return request(`/tasks/${taskId}/reject`, { method: 'POST', token });
+}

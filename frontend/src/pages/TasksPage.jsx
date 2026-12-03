@@ -58,6 +58,7 @@ export function TasksPage() {
   const [message, setMessage] = useState(null);
   const [success, setSuccess] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [reviewingTaskId, setReviewingTaskId] = useState(null);
 
   const loadTasks = useCallback(
     async (pageNumber = 0) => {
@@ -112,6 +113,23 @@ export function TasksPage() {
       setFieldErrors(error.fieldErrors ?? {});
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function review(task, action, describe) {
+    setReviewingTaskId(task.id);
+    setMessage(null);
+    setSuccess(null);
+    try {
+      const result = await action(token, task.id);
+      setSuccess(describe(result));
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setReviewingTaskId(null);
+      // Recarrega também quando falha: um 409 significa que a tarefa já foi
+      // revisada, e a lista na tela está contando outra história.
+      await loadTasks(page.page);
     }
   }
 
@@ -228,6 +246,39 @@ export function TasksPage() {
                       : 'Disponível para todos'}
                   </span>
                 </div>
+
+                {/*
+                  Só aparece no que está aguardando revisão. Aprovar credita o saldo
+                  na hora, então o botão não existe em nenhum outro estado.
+                */}
+                {task.assignee?.status === 'PENDING_APPROVAL' && (
+                  <div className="review-actions">
+                    <button
+                      type="button"
+                      disabled={reviewingTaskId === task.id}
+                      onClick={() =>
+                        review(task, taskService.approveTask, (result) =>
+                          `${result.childName} recebeu ${formatReward(result.creditedMinutes)}. ` +
+                          `Saldo agora: ${formatReward(result.balanceMinutes)}.`,
+                        )
+                      }
+                    >
+                      {reviewingTaskId === task.id ? 'Aprovando…' : 'Aprovar'}
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={reviewingTaskId === task.id}
+                      onClick={() =>
+                        review(task, taskService.rejectTask, (result) =>
+                          `"${result.title}" foi rejeitada. Nenhum minuto creditado.`,
+                        )
+                      }
+                    >
+                      Rejeitar
+                    </button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

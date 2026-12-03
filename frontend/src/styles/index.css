@@ -353,6 +353,19 @@ h2 {
   letter-spacing: 0.03em;
 }
 
+.review-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.review-actions button {
+  flex: 1;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+}
+
 .pager {
   display: flex;
   align-items: center;
