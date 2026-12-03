@@ -26,6 +26,14 @@ spring:
       hibernate:
         format_sql: true
 
+  data:
+    web:
+      pageable:
+        # Teto de verdade para o tamanho de página: um cliente que peça size=100000
+        # recebe 50, e não uma varredura da tabela inteira. O default do Spring é 2000.
+        default-page-size: 20
+        max-page-size: 50
+
   flyway:
     enabled: true
     locations: classpath:db/migration
