@@ -199,6 +199,18 @@ A listagem é paginada por `?page=` e `?size=`. O tamanho máximo é imposto pel
 (`spring.data.web.pageable.max-page-size`, 50): pedir uma página gigante devolve 50 itens,
 nunca a tabela inteira.
 
+### Endpoints de revisão
+
+| Método | Rota | Acesso | O que faz |
+|---|---|---|---|
+| `POST` | `/tasks/{id}/approve` | **token `PARENT`** | Aprova e credita o saldo do filho (US08, US10) |
+| `POST` | `/tasks/{id}/reject` | **token `PARENT`** | Rejeita sem creditar nada (US08) |
+
+Aprovar faz três escritas na mesma transação: o status da conclusão, o saldo do filho e uma
+linha imutável em `balance_transaction`. Aprovar duas vezes credita **uma vez só**, inclusive
+com requisições simultâneas — ver [ADR-008](docs/decisions/ADR-008.md). Uma tarefa que não
+esteja aguardando aprovação responde **409**.
+
 ### Endpoints do filho
 
 | Método | Rota | Acesso | O que faz |
@@ -321,6 +333,7 @@ os testes de integração verificam.
 | [ADR-005](docs/decisions/ADR-005.md) | DT: Correção da migration V1 antes da primeira aplicação |
 | [ADR-006](docs/decisions/ADR-006.md) | DT: Identidade de login do filho — coluna `username` |
 | [ADR-007](docs/decisions/ADR-007.md) | DT: Quando nasce uma linha de `task_assignment` |
+| [ADR-008](docs/decisions/ADR-008.md) | DT: Atomicidade do crédito de saldo |
 
 ---
 

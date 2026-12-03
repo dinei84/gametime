@@ -2,9 +2,14 @@ package com.gametime.modules.task.repository;
 
 import com.gametime.modules.task.entity.AssignmentStatus;
 import com.gametime.modules.task.entity.TaskAssignment;
+import com.gametime.modules.user.entity.User;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -43,4 +48,39 @@ public interface TaskAssignmentRepository extends JpaRepository<TaskAssignment, 
 
     /** Vínculos abertos de um filho, para a lista dele (US06). */
     List<TaskAssignment> findByUserIdAndStatusIn(UUID userId, Collection<AssignmentStatus> statuses);
+
+    /**
+     * A conclusão de uma tarefa que está num certo estado, com o filho carregado.
+     *
+     * <p>Uma tarefa tem no máximo uma conclusão nesta sprint (ADR-007). Quando a tarefa em
+     * grupo chegar, isto vira uma lista e a revisão passa a escolher quais filhos
+     * participaram.</p>
+     */
+    @EntityGraph(attributePaths = "user")
+    Optional<TaskAssignment> findByTaskIdAndStatus(UUID taskId, AssignmentStatus status);
+
+    /**
+     * Registra a revisão numa instrução só, condicionada ao estado esperado (ADR-008).
+     *
+     * <p>Não lê para depois decidir: a decisão é o {@code AND a.status = :expectedStatus}.
+     * Duas aprovações simultâneas da mesma conclusão disputam a mesma linha, e só uma delas
+     * encontra o estado esperado — a outra recebe zero e a transação dela é abortada antes
+     * de creditar qualquer coisa.</p>
+     *
+     * @return 1 quando revisou, 0 quando alguém já tinha revisado
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+            UPDATE TaskAssignment a
+               SET a.status = :newStatus,
+                   a.reviewedAt = :reviewedAt,
+                   a.reviewedBy = :reviewer
+             WHERE a.id = :assignmentId
+               AND a.status = :expectedStatus
+            """)
+    int review(@Param("assignmentId") UUID assignmentId,
+               @Param("expectedStatus") AssignmentStatus expectedStatus,
+               @Param("newStatus") AssignmentStatus newStatus,
+               @Param("reviewedAt") LocalDateTime reviewedAt,
+               @Param("reviewer") User reviewer);
 }
