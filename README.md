@@ -81,24 +81,153 @@ O sistema segue o padrão **Monolito Modular** — uma única aplicação Spring
 
 ## Como Iniciar o Projeto
 
-> ⚠️ Esta seção será preenchida durante o Walking Skeleton.
+> ⚠️ Esta seção é preenchida progressivamente durante o Walking Skeleton.
+> Status atual: **Walking Skeleton concluído** — banco, backend com autenticação e frontend conectados ponta a ponta.
+
+### Pré-requisitos
+
+| Ferramenta | Versão mínima |
+|---|---|
+| Docker + Docker Compose | 24+ / v2 |
+| Java (JDK) | 21 |
+| Maven | 3.8 |
+| Node.js | 20 |
+
+### 1. Clonar o repositório
 
 ```bash
-# 1. Clonar o repositório
-git clone https://github.com/seu-usuario/gametime.git
+git clone https://github.com/dinei84/gametime.git
+cd gametime
+```
 
-# 2. Subir o banco de dados
-docker-compose up -d
+### 2. Configurar as variáveis de ambiente
 
-# 3. Iniciar o backend
+```bash
+cp .env.example .env
+```
+
+Edite o `.env` e defina:
+
+- `POSTGRES_PASSWORD` — senha do banco local
+- `JWT_SECRET` — segredo de assinatura dos tokens, **mínimo 32 caracteres**. Gere um com:
+
+```bash
+openssl rand -base64 48
+```
+
+O arquivo `.env` não é versionado. A aplicação se recusa a subir sem `JWT_SECRET` ou com um
+segredo curto demais — não existe valor padrão embutido no código.
+
+### 3. Subir o banco de dados
+
+```bash
+docker compose up -d
+```
+
+Aguarde o container ficar `healthy` — o backend depende disso para iniciar:
+
+```bash
+docker compose ps
+```
+
+O status esperado é `Up (healthy)`. Para acompanhar os logs: `docker compose logs -f db`.
+
+Para conectar ao banco pelo terminal:
+
+```bash
+docker compose exec db psql -U gametime -d gametime
+```
+
+Para parar o banco preservando os dados: `docker compose down`.
+Para apagar tudo, **inclusive os dados**: `docker compose down -v`.
+
+### 4. Iniciar o backend
+
+Carregue as variáveis do `.env` na sessão do terminal e suba a aplicação:
+
+```bash
+set -a && source .env && set +a
 cd backend
 ./mvnw spring-boot:run
+```
 
-# 4. Iniciar o frontend
+O Flyway aplica as migrations automaticamente no boot. A aplicação sobe em
+`http://localhost:8080`.
+
+Verifique se está no ar e conectada ao banco:
+
+```bash
+curl http://localhost:8080/actuator/health
+```
+
+Resposta esperada: `"status":"UP"` com o componente `db` também `UP`.
+
+### Endpoints de autenticação
+
+| Método | Rota | Acesso | O que faz |
+|---|---|---|---|
+| `POST` | `/auth/register` | público | Cria a conta familiar e o usuário `PARENT`, devolvendo o token (US01) |
+| `POST` | `/auth/login` | público | Autentica e devolve o token (US01, US03) |
+| `GET` | `/auth/me` | **token** | Identidade do usuário autenticado |
+
+Qualquer outra rota é protegida por padrão.
+
+Criar uma conta:
+
+```bash
+curl -X POST http://localhost:8080/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"familyName":"Família Silva","name":"Dinei","email":"dinei@example.com","password":"senha-forte-123"}'
+```
+
+Usar o token devolvido:
+
+```bash
+curl http://localhost:8080/auth/me -H "Authorization: Bearer <accessToken>"
+```
+
+#### Testes
+
+```bash
+cd backend
+./mvnw test      # unitários (*Test.java)
+./mvnw verify    # unitários + integração (*IT.java, sobem um PostgreSQL via Testcontainers)
+```
+
+> Os testes de integração exigem Docker em execução — o Testcontainers cria o banco sozinho,
+> independente do `docker compose`.
+
+### 5. Iniciar o frontend
+
+Em outro terminal, com o backend já rodando:
+
+```bash
 cd frontend
 npm install
 npm run dev
 ```
+
+A aplicação sobe em `http://localhost:5173`. A porta é fixa de propósito: é a origem
+liberada no CORS do backend (`gametime.cors.allowed-origins`).
+
+Se o backend não estiver em `http://localhost:8080`, crie um `.env.local`:
+
+```bash
+cd frontend
+cp .env.example .env.local
+```
+
+#### Rotas do frontend
+
+| Rota | Acesso | Tela |
+|---|---|---|
+| `/register` | público | Criar conta familiar (US01) |
+| `/login` | público | Entrar (US01, US03) |
+| `/dashboard` | **token** | Painel com os dados de `GET /auth/me` |
+
+Acessar `/dashboard` sem sessão redireciona para `/login`. O token fica no `localStorage`,
+então recarregar a página não derruba a sessão — a identidade é sempre reconfirmada no
+backend, nunca lida do conteúdo do token no navegador.
 
 ---
 
@@ -114,6 +243,7 @@ npm run dev
 | [ADR-002](docs/decisions/ADR-002.md) | DT: PostgreSQL como banco de dados |
 | [ADR-003](docs/decisions/ADR-003.md) | DT: UUID como chave primária |
 | [ADR-004](docs/decisions/ADR-004.md) | DT: Padrão Ledger para saldo de horas |
+| [ADR-005](docs/decisions/ADR-005.md) | DT: Correção da migration V1 antes da primeira aplicação |
 
 ---
 
@@ -126,8 +256,8 @@ npm run dev
 | Priorização e Story Points | ✅ Concluído |
 | Definição de Arquitetura | ✅ Concluído |
 | Modelagem do Banco de Dados | ✅ Concluído |
-| Walking Skeleton | 🔲 Próximo |
-| Sprint 1 | 🔲 Pendente |
+| Walking Skeleton | ✅ Concluído |
+| Sprint 1 | 🔲 Próxima |
 | Sprint 2 | 🔲 Pendente |
 | Sprint 3 | 🔲 Pendente |
 | Sprint 4 | 🔲 Pendente |

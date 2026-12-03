@@ -8,8 +8,7 @@ target/
 *.jar
 *.war
 *.ear
-!.mvn/wrapper/maven-wrapper.jar
-.mvn/wrapper/maven-wrapper.jar
+# O Maven Wrapper 3.9 usa apenas scripts + .properties (sem jar) — tudo versionado.
 dependency-reduced-pom.xml
 *.hprof
 
