@@ -82,18 +82,25 @@
 > **Objetivo:** Pai cria conta, cadastra filho, cria tarefas e aprova conclusões que creditam saldo.
 > **Meta:** Sistema funcional de ponta a ponta no fluxo core.
 
-| ID | User Story | Points |
+| ID | User Story | Points | Status | Entregue em |
+|---|---|---|---|---|
+| US01 | Criar conta familiar | 3 | ⚠️ Parcial | OS-004 / OS-005 |
+| US02 | Cadastrar perfil de filho | 3 | ✅ Concluída | OS-006 |
+| US03 | Login do filho | 3 | ✅ Concluída | OS-006 |
+| US05a | Criar tarefa pública | 5 | 🔲 Pendente | — |
+| US05b | Criar tarefa individual | 3 | 🔲 Pendente | — |
+| US06 | Listar tarefas disponíveis | 2 | 🔲 Pendente | — |
+| US07 | Marcar tarefa como concluída | 3 | 🔲 Pendente | — |
+| US08 | Aprovar ou rejeitar tarefa | 3 | 🔲 Pendente | — |
+| US10 | Visualizar saldo | 2 | 🔲 Pendente | — |
+| **Total** | | **27 pts** | **6 pts entregues** | |
+
+### Dívidas abertas na Sprint 1
+
+| Item | Onde nasceu | Situação |
 |---|---|---|
-| US01 | Criar conta familiar | 3 |
-| US02 | Cadastrar perfil de filho | 3 |
-| US03 | Login do filho | 3 |
-| US05a | Criar tarefa pública | 5 |
-| US05b | Criar tarefa individual | 3 |
-| US06 | Listar tarefas disponíveis | 2 |
-| US07 | Marcar tarefa como concluída | 3 |
-| US08 | Aprovar ou rejeitar tarefa | 3 |
-| US10 | Visualizar saldo | 2 |
-| **Total** | | **27 pts** |
+| **US01 — e-mail de confirmação** | Critério de aceitação da US01 | Não entregue. Não existe infraestrutura de e-mail no projeto. Enquanto isso, a US01 está **parcialmente** satisfeita: a conta é criada e já autentica, mas ninguém confirma o endereço. Precisa de decisão antes do fechamento da sprint — entregar, adiar formalmente ou retirar o critério. |
+| **Refresh token** | OS-004 | O token expira e o usuário é deslogado sem aviso. Aceito conscientemente no Walking Skeleton. |
 
 ---
 
@@ -159,8 +166,8 @@
 
 | Sprint | Foco | Points | Status |
 |---|---|---|---|
-| Sprint 0 | Walking Skeleton | — | ✅ Concluído |
-| Sprint 1 | Fluxo principal | 27 | 🔲 Próxima |
+| Sprint 0 | Walking Skeleton | — | ✅ Concluído (tag `v0.1.0`) |
+| Sprint 1 | Fluxo principal | 27 | 🚧 Em andamento — 6/27 pts (US02, US03) |
 | Sprint 2 | Timer e controle de jogo | 28 | 🔲 Pendente |
 | Sprint 3 | Tarefas avançadas e histórico | 26 | 🔲 Pendente |
 | Sprint 4 | Notificações e responsável | 15 | 🔲 Pendente |

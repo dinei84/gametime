@@ -170,6 +170,20 @@ Resposta esperada: `"status":"UP"` com o componente `db` também `UP`.
 | `POST` | `/auth/login` | público | Autentica e devolve o token (US01, US03) |
 | `GET` | `/auth/me` | **token** | Identidade do usuário autenticado |
 
+`/auth/login` recebe `identifier`, não `email`: o pai digita o e-mail e o filho digita o
+usuário, no mesmo campo. A resolução acontece num ponto só, no `GameTimeUserDetailsService`
+([ADR-006](docs/decisions/ADR-006.md)).
+
+### Endpoints de filhos
+
+| Método | Rota | Acesso | O que faz |
+|---|---|---|---|
+| `POST` | `/children` | **token `PARENT`** | Cadastra um filho na família de quem está autenticado (US02) |
+| `GET` | `/children` | **token `PARENT`** | Lista os filhos da própria família (US02) |
+
+A família vem sempre do token, nunca do corpo da requisição — um `familyId` enviado no JSON
+é ignorado. Com um token de `CHILD`, as duas rotas respondem **403**.
+
 Qualquer outra rota é protegida por padrão.
 
 Criar uma conta:
@@ -184,6 +198,23 @@ Usar o token devolvido:
 
 ```bash
 curl http://localhost:8080/auth/me -H "Authorization: Bearer <accessToken>"
+```
+
+Cadastrar um filho (token de `PARENT`):
+
+```bash
+curl -X POST http://localhost:8080/children \
+  -H "Authorization: Bearer <accessToken>" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Joana","username":"joana.silva","password":"jogo123","birthDate":"2015-04-22"}'
+```
+
+O filho entra com o usuário, no mesmo endpoint de login do pai:
+
+```bash
+curl -X POST http://localhost:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"identifier":"joana.silva","password":"jogo123"}'
 ```
 
 #### Testes
@@ -223,11 +254,16 @@ cp .env.example .env.local
 |---|---|---|
 | `/register` | público | Criar conta familiar (US01) |
 | `/login` | público | Entrar (US01, US03) |
-| `/dashboard` | **token** | Painel com os dados de `GET /auth/me` |
+| `/dashboard` | **token** | Painel com os dados de `GET /auth/me`; ramifica por papel (US03) |
+| `/children` | **token `PARENT`** | Cadastrar e listar filhos (US02) |
 
 Acessar `/dashboard` sem sessão redireciona para `/login`. O token fica no `localStorage`,
 então recarregar a página não derruba a sessão — a identidade é sempre reconfirmada no
 backend, nunca lida do conteúdo do token no navegador.
+
+Um filho que digitar `/children` na barra de endereços vê uma tela de "sem permissão". Isso é
+conveniência de interface: a recusa que vale é a do backend, com `@PreAuthorize`, e é ela que
+os testes de integração verificam.
 
 ---
 
@@ -244,6 +280,7 @@ backend, nunca lida do conteúdo do token no navegador.
 | [ADR-003](docs/decisions/ADR-003.md) | DT: UUID como chave primária |
 | [ADR-004](docs/decisions/ADR-004.md) | DT: Padrão Ledger para saldo de horas |
 | [ADR-005](docs/decisions/ADR-005.md) | DT: Correção da migration V1 antes da primeira aplicação |
+| [ADR-006](docs/decisions/ADR-006.md) | DT: Identidade de login do filho — coluna `username` |
 
 ---
 
@@ -256,8 +293,8 @@ backend, nunca lida do conteúdo do token no navegador.
 | Priorização e Story Points | ✅ Concluído |
 | Definição de Arquitetura | ✅ Concluído |
 | Modelagem do Banco de Dados | ✅ Concluído |
-| Walking Skeleton | ✅ Concluído |
-| Sprint 1 | 🔲 Próxima |
+| Walking Skeleton | ✅ Concluído (v0.1.0) |
+| Sprint 1 | 🚧 Em andamento |
 | Sprint 2 | 🔲 Pendente |
 | Sprint 3 | 🔲 Pendente |
 | Sprint 4 | 🔲 Pendente |

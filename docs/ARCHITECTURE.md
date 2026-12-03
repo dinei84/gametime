@@ -55,9 +55,12 @@ Responsável por tudo relacionado a autenticação e autorização.
 Responsável pela gestão de usuários e famílias.
 
 - Criação e gerenciamento de famílias
-- Cadastro de perfis de filhos
+- Cadastro de perfis de filhos — `POST /children`, `GET /children` (OS-006)
 - Convite de responsáveis externos
 - Gerenciamento de perfil e preferências
+
+> A família de um filho vem sempre do token de quem está autenticado, nunca do corpo da
+> requisição, e toda consulta de filhos é escopada por `family_id` (RNF de isolamento).
 
 ### mod-task
 Responsável pelo ciclo de vida completo das tarefas.
@@ -176,7 +179,8 @@ frontend/
 ## Fluxo de Autenticação
 
 ```
-1. Usuário envia e-mail + senha → POST /auth/login
+1. Usuário envia identificador + senha → POST /auth/login
+   (pai e responsável: e-mail; filho: username — ver ADR-006)
 2. Backend valida credenciais e retorna { accessToken, refreshToken }
 3. Frontend armazena tokens
 4. Cada requisição envia: Authorization: Bearer <accessToken>
@@ -198,12 +202,35 @@ endpoint protegido `GET /auth/me`.
 | Expiração | configurável em `gametime.jwt.expiration-minutes`, default 120 |
 | Hash de senha | BCrypt com força 12 |
 | Autorização padrão | `anyRequest().authenticated()` — endpoint novo nasce protegido |
+| Autorização por papel | `@PreAuthorize` na classe do controller (OS-006) |
 
 O filtro JWT relê o usuário no banco a cada requisição em vez de confiar apenas nas claims.
 Isso custa uma query, mas faz com que um perfil desativado (`is_active = false`) perca o
 acesso imediatamente, sem esperar o token expirar.
 
-> O refresh token fica pendente para a Sprint 1, junto com as US02 e US03.
+> O refresh token segue pendente. As US02 e US03 foram entregues na OS-006.
+
+### Autorização por papel (OS-006)
+
+A partir da OS-006 a autorização por papel vive em `@PreAuthorize` nos controllers, e não
+em mais regras de URL no `SecurityConfig`. O motivo: da Sprint 1 em diante pai e filho
+acessam **os mesmos recursos** com permissões diferentes — uma tarefa é lida pelos dois,
+mas só o pai aprova. Um padrão de URL não sabe distinguir isso; uma anotação no método sabe.
+
+O `@PreAuthorize` fica na **classe**, não no método, para que um endpoint novo nasça
+protegido pela mesma regra em vez de depender de alguém lembrar de anotá-lo.
+
+Consequência que precisou de tratamento explícito: o `AccessDeniedException` do
+`@PreAuthorize` é lançado de dentro do controller, então o `@RestControllerAdvice` o vê
+antes do `ExceptionTranslationFilter` do Spring Security. Sem um handler dedicado, o
+catch-all transformaria **403 em 500**. O handler existe e o `ChildManagementIT` o verifica.
+
+### Identidade de login (OS-006)
+
+O filho não tem e-mail. Ele entra com um `username` global, resolvido num ponto só —
+o `GameTimeUserDetailsService`, que tenta e-mail e depois username. O `/auth/login` é um
+só, para todos os papéis, e o campo da requisição chama-se `identifier`, não `email`.
+A justificativa e as alternativas descartadas estão no [ADR-006](decisions/ADR-006.md).
 
 ---
 
