@@ -19,7 +19,7 @@ public class AuthenticatedUser implements UserDetails {
 
     private final UUID userId;
     private final UUID familyId;
-    private final String email;
+    private final String loginIdentifier;
     private final String passwordHash;
     private final String role;
     private final boolean active;
@@ -27,7 +27,7 @@ public class AuthenticatedUser implements UserDetails {
     public AuthenticatedUser(User user) {
         this.userId = user.getId();
         this.familyId = user.getFamily().getId();
-        this.email = user.getEmail();
+        this.loginIdentifier = user.getLoginIdentifier();
         this.passwordHash = user.getPasswordHash();
         this.role = user.getRole().name();
         this.active = user.isActive();
@@ -56,9 +56,14 @@ public class AuthenticatedUser implements UserDetails {
         return passwordHash;
     }
 
+    /**
+     * O identificador com que este usuário entra: e-mail para pai e responsável, usuário
+     * para filho. O nome do método é imposto pela interface {@code UserDetails} do Spring
+     * Security e não tem relação com a coluna {@code username} da tabela.
+     */
     @Override
     public String getUsername() {
-        return email;
+        return loginIdentifier;
     }
 
     @Override

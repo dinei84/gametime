@@ -9,6 +9,7 @@ public record AuthenticatedUserResponse(
         UUID userId,
         String name,
         String email,
+        String username,
         UserRole role,
         UUID familyId,
         int balanceMinutes) {

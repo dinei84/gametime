@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { ChildrenPage } from './pages/ChildrenPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -21,6 +22,15 @@ export function App() {
           {/* Tudo aqui dentro exige token válido. */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
+
+          {/*
+            Área administrativa. A lista de papéis espelha o @PreAuthorize do
+            ChildController: só PARENT. Divergir daqui faria o responsável ver a
+            tela e tomar 403 ao salvar.
+          */}
+          <Route element={<ProtectedRoute roles={['PARENT']} />}>
+            <Route path="/children" element={<ChildrenPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 const ROLE_LABELS = {
@@ -13,13 +14,15 @@ function formatBalance(minutes) {
 }
 
 /**
- * Painel mínimo do Walking Skeleton.
+ * Painel do usuário autenticado.
  *
- * Os dados exibidos vêm de GET /auth/me, ou seja: a existência desta tela prova que
- * o token emitido pelo backend atravessa o frontend e volta autenticado.
+ * Ramifica por papel: o filho vê apenas o próprio saldo, sem nenhum caminho para a
+ * área administrativa (US03). Esconder o link é cortesia — a recusa de verdade está
+ * no backend, e é o que o teste de integração verifica.
  */
 export function DashboardPage() {
   const { user, signOut } = useAuth();
+  const isChild = user.role === 'CHILD';
 
   return (
     <section className="card">
@@ -32,8 +35,10 @@ export function DashboardPage() {
           <dd className="balance">{formatBalance(user.balanceMinutes)}</dd>
         </div>
         <div>
-          <dt>E-mail</dt>
-          <dd>{user.email}</dd>
+          <dt>{isChild ? 'Usuário' : 'E-mail'}</dt>
+          <dd className={isChild ? 'mono' : undefined}>
+            {isChild ? user.username : user.email}
+          </dd>
         </div>
         <div>
           <dt>Família</dt>
@@ -41,10 +46,17 @@ export function DashboardPage() {
         </div>
       </dl>
 
-      <p className="note">
-        Walking Skeleton concluído: estes dados vieram de <code>GET /auth/me</code>,
-        autenticado com o token emitido no login.
-      </p>
+      {isChild ? (
+        <p className="note">
+          Seu saldo cresce quando um responsável aprova as tarefas que você concluir.
+        </p>
+      ) : (
+        <nav className="actions">
+          <Link className="action" to="/children">
+            Gerenciar filhos
+          </Link>
+        </nav>
+      )}
 
       <button type="button" className="secondary" onClick={signOut}>
         Sair

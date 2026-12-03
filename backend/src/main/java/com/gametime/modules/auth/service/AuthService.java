@@ -3,14 +3,17 @@ package com.gametime.modules.auth.service;
 import com.gametime.modules.auth.dto.AuthResponse;
 import com.gametime.modules.auth.dto.LoginRequest;
 import com.gametime.modules.auth.dto.RegisterRequest;
+import com.gametime.modules.auth.security.AuthenticatedUser;
 import com.gametime.modules.user.entity.Family;
 import com.gametime.modules.user.entity.User;
 import com.gametime.modules.user.entity.UserRole;
 import com.gametime.modules.user.repository.FamilyRepository;
 import com.gametime.modules.user.repository.UserRepository;
 import com.gametime.shared.exception.EmailAlreadyInUseException;
+import com.gametime.shared.util.Credentials;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,7 +48,7 @@ public class AuthService {
      */
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        String email = normalizeEmail(request.email());
+        String email = Credentials.normalize(request.email());
 
         if (userRepository.existsByEmail(email)) {
             throw new EmailAlreadyInUseException();
@@ -53,7 +56,7 @@ public class AuthService {
 
         Family family = familyRepository.save(new Family(request.familyName().trim()));
 
-        User parent = new User(
+        User parent = User.withEmail(
                 family,
                 request.name().trim(),
                 email,
@@ -63,17 +66,27 @@ public class AuthService {
         return buildResponse(userRepository.save(parent));
     }
 
-    /** Autentica e emite o token (US01, US03). */
+    /**
+     * Autentica e emite o token (US01, US03).
+     *
+     * <p>Um único fluxo para pai e filho: o identificador pode ser e-mail ou usuário, e
+     * quem resolve essa diferença é o {@code GameTimeUserDetailsService}. Esta classe
+     * não sabe qual dos dois chegou.</p>
+     */
     @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
-        String email = normalizeEmail(request.email());
+        String identifier = Credentials.normalize(request.identifier());
 
         // Delegado ao AuthenticationManager: é ele que compara o hash BCrypt e
         // lança BadCredentialsException de forma uniforme.
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(email, request.password()));
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(identifier, request.password()));
 
-        User user = userRepository.findByEmail(email).orElseThrow();
+        // Reaproveita o usuário que o provider já carregou, em vez de consultar o banco
+        // de novo sem saber por qual coluna buscar.
+        AuthenticatedUser principal = (AuthenticatedUser) authentication.getPrincipal();
+        User user = userRepository.findById(principal.getUserId()).orElseThrow();
+
         return buildResponse(user);
     }
 
@@ -85,12 +98,8 @@ public class AuthService {
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
+                user.getUsername(),
                 user.getRole(),
                 user.getFamily().getId());
-    }
-
-    /** E-mail é case-insensitive na prática: normalizar evita contas duplicadas. */
-    private String normalizeEmail(String email) {
-        return email.trim().toLowerCase();
     }
 }

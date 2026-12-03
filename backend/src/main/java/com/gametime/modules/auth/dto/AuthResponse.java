@@ -9,6 +9,8 @@ import java.util.UUID;
  *
  * @param accessToken token JWT a ser enviado em {@code Authorization: Bearer <token>}
  * @param expiresIn   validade do token em segundos
+ * @param email       preenchido para {@code PARENT} e {@code GUARDIAN}, nulo para {@code CHILD}
+ * @param username    preenchido para {@code CHILD}, nulo para os demais — ver ADR-006
  */
 public record AuthResponse(
         String accessToken,
@@ -17,6 +19,7 @@ public record AuthResponse(
         UUID userId,
         String name,
         String email,
+        String username,
         UserRole role,
         UUID familyId) {
 }

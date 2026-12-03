@@ -19,8 +19,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Prova que o Flyway executa a migration V1 contra um PostgreSQL 16 real e limpo,
- * criando o schema completo descrito em docs/DATABASE.md.
+ * Prova que o Flyway executa todas as migrations contra um PostgreSQL 16 real e limpo,
+ * produzindo o schema descrito em docs/DATABASE.md.
  */
 @SpringBootTest(properties = "gametime.jwt.secret=segredo-de-teste-com-mais-de-32-caracteres-para-hs256")
 @Testcontainers
@@ -53,12 +53,35 @@ class FlywayMigrationIT {
     }
 
     @Test
-    @DisplayName("records the migration as successful in flyway_schema_history")
-    void recordsTheMigrationAsSuccessful() throws Exception {
+    @DisplayName("records every migration as successful in flyway_schema_history")
+    void recordsEveryMigrationAsSuccessful() throws Exception {
         List<String> versions = queryColumn(
-                "SELECT version FROM flyway_schema_history WHERE success = true");
+                "SELECT version FROM flyway_schema_history WHERE success = true ORDER BY installed_rank");
 
-        assertThat(versions).contains("1");
+        assertThat(versions).containsExactly("1", "2");
+    }
+
+    @Test
+    @DisplayName("V2 leaves users with the role-dependent login credentials (ADR-006)")
+    void appliesTheCredentialColumnsFromV2() throws Exception {
+        List<String> username = queryColumn(
+                "SELECT is_nullable FROM information_schema.columns "
+                        + "WHERE table_name = 'users' AND column_name = 'username'");
+        List<String> email = queryColumn(
+                "SELECT is_nullable FROM information_schema.columns "
+                        + "WHERE table_name = 'users' AND column_name = 'email'");
+
+        // Nenhuma das duas é obrigatória na coluna: qual delas é exigida depende do
+        // papel, e isso é garantido pela constraint, não pelo NOT NULL.
+        assertThat(username).containsExactly("YES");
+        assertThat(email).containsExactly("YES");
+
+        List<String> constraints = queryColumn(
+                "SELECT conname FROM pg_constraint "
+                        + "WHERE conrelid = 'users'::regclass ORDER BY conname");
+
+        assertThat(constraints)
+                .contains("chk_user_credential_by_role", "chk_username_format");
     }
 
     @Test

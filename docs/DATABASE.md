@@ -45,7 +45,8 @@ Representa qualquer usuário do sistema.
 | id | UUID | PK | Gerado automaticamente |
 | family_id | UUID | FK → family, NOT NULL | Família à qual pertence |
 | name | VARCHAR(100) | NOT NULL | Nome do usuário |
-| email | VARCHAR(150) | NOT NULL, UNIQUE | Login do sistema |
+| email | VARCHAR(150) | UNIQUE | Login de `PARENT` e `GUARDIAN`. Opcional para `CHILD` (ver [ADR-006](decisions/ADR-006.md)) |
+| username | VARCHAR(50) | UNIQUE | Login de `CHILD`. Sempre minúsculas. `NULL` para `PARENT` e `GUARDIAN` |
 | password_hash | VARCHAR(255) | NOT NULL | Senha com BCrypt |
 | role | ENUM | NOT NULL | `PARENT`, `CHILD`, `GUARDIAN` |
 | birth_date | DATE | — | Data de nascimento |
@@ -53,6 +54,8 @@ Representa qualquer usuário do sistema.
 | preferred_language | ENUM | NOT NULL, DEFAULT PT_BR | `PT_BR`, `EN` |
 | created_at | TIMESTAMP | NOT NULL, DEFAULT NOW() | Data de criação |
 | is_active | BOOLEAN | NOT NULL, DEFAULT TRUE | Soft delete |
+
+> 🔐 A credencial de login depende do papel e é garantida pela constraint `chk_user_credential_by_role`: `CHILD` exige `username`, `PARENT` e `GUARDIAN` exigem `email` e não podem ter `username`. O formato do `username` (minúsculas, sem espaços, 3 a 50 caracteres) é garantido por `chk_username_format`. Adicionado pela migration `V2` — ver [ADR-006](decisions/ADR-006.md).
 
 > 💡 `balance_minutes` em `users` serve para leitura rápida. Toda movimentação é registrada em `balance_transaction` (padrão Ledger). Ver [ADR-004.md](decisions/ADR-004.md).
 

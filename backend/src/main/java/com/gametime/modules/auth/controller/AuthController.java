@@ -54,6 +54,7 @@ public class AuthController {
                         user.getId(),
                         user.getName(),
                         user.getEmail(),
+                        user.getUsername(),
                         user.getRole(),
                         user.getFamily().getId(),
                         user.getBalanceMinutes()))

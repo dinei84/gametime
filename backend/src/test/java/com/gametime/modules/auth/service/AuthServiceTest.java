@@ -3,6 +3,7 @@ package com.gametime.modules.auth.service;
 import com.gametime.modules.auth.dto.AuthResponse;
 import com.gametime.modules.auth.dto.LoginRequest;
 import com.gametime.modules.auth.dto.RegisterRequest;
+import com.gametime.modules.auth.security.AuthenticatedUser;
 import com.gametime.modules.user.entity.Family;
 import com.gametime.modules.user.entity.User;
 import com.gametime.modules.user.entity.UserRole;
@@ -20,10 +21,16 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -116,9 +123,7 @@ class AuthServiceTest {
     @DisplayName("returns a token carrying the authenticated identity on login")
     void returnsATokenOnLogin() {
         User parent = parentUser();
-        when(userRepository.findByEmail("dinei@example.com")).thenReturn(Optional.of(parent));
-        when(jwtService.generateToken(parent)).thenReturn("token-jwt");
-        when(jwtService.tokenValidity()).thenReturn(Duration.ofMinutes(120));
+        givenAuthenticationSucceedsFor(parent);
 
         AuthResponse response = authService.login(
                 new LoginRequest("dinei@example.com", RAW_PASSWORD));
@@ -127,6 +132,35 @@ class AuthServiceTest {
         assertThat(response.tokenType()).isEqualTo("Bearer");
         assertThat(response.expiresIn()).isEqualTo(7200L);
         assertThat(response.role()).isEqualTo(UserRole.PARENT);
+        assertThat(response.email()).isEqualTo("dinei@example.com");
+        assertThat(response.username()).isNull();
+    }
+
+    @Test
+    @DisplayName("logs a child in by username and reports no e-mail (US03, ADR-006)")
+    void logsAChildInByUsername() {
+        User child = childUser();
+        givenAuthenticationSucceedsFor(child);
+
+        AuthResponse response = authService.login(new LoginRequest("pedro", RAW_PASSWORD));
+
+        assertThat(response.role()).isEqualTo(UserRole.CHILD);
+        assertThat(response.username()).isEqualTo("pedro");
+        assertThat(response.email()).isNull();
+    }
+
+    @Test
+    @DisplayName("normalizes the identifier before authenticating, so casing never blocks login")
+    void normalizesTheIdentifierBeforeAuthenticating() {
+        User child = childUser();
+        givenAuthenticationSucceedsFor(child);
+
+        authService.login(new LoginRequest("  PEDRO  ", RAW_PASSWORD));
+
+        ArgumentCaptor<Authentication> captor = ArgumentCaptor.forClass(Authentication.class);
+        verify(authenticationManager).authenticate(captor.capture());
+
+        assertThat(captor.getValue().getName()).isEqualTo("pedro");
     }
 
     @Test
@@ -156,8 +190,39 @@ class AuthServiceTest {
         return new RegisterRequest("Família Silva", "Dinei", "dinei@example.com", RAW_PASSWORD);
     }
 
+    /**
+     * O login delega a autenticação ao AuthenticationManager e reaproveita o principal
+     * que ele devolve — por isso o mock precisa entregar um {@link Authentication} real.
+     */
+    private void givenAuthenticationSucceedsFor(User user) {
+        Authentication authentication = new UsernamePasswordAuthenticationToken(
+                new AuthenticatedUser(user), null, List.of());
+
+        when(authenticationManager.authenticate(any())).thenReturn(authentication);
+        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+        when(jwtService.generateToken(user)).thenReturn("token-jwt");
+        when(jwtService.tokenValidity()).thenReturn(Duration.ofMinutes(120));
+    }
+
     private User parentUser() {
-        return new User(new Family("Família Silva"), "Dinei", "dinei@example.com",
-                HASHED_PASSWORD, UserRole.PARENT);
+        return withIds(User.withEmail(family(), "Dinei", "dinei@example.com",
+                HASHED_PASSWORD, UserRole.PARENT));
+    }
+
+    private User childUser() {
+        return withIds(User.child(family(), "Pedro", "pedro",
+                HASHED_PASSWORD, LocalDate.of(2016, 5, 10)));
+    }
+
+    private Family family() {
+        Family family = new Family("Família Silva");
+        ReflectionTestUtils.setField(family, "id", UUID.randomUUID());
+        return family;
+    }
+
+    /** O id é gerado pelo JPA; num teste de unidade não há JPA, então injetamos um. */
+    private User withIds(User user) {
+        ReflectionTestUtils.setField(user, "id", UUID.randomUUID());
+        return user;
     }
 }
