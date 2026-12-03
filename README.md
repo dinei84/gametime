@@ -199,6 +199,19 @@ A listagem é paginada por `?page=` e `?size=`. O tamanho máximo é imposto pel
 (`spring.data.web.pageable.max-page-size`, 50): pedir uma página gigante devolve 50 itens,
 nunca a tabela inteira.
 
+### Endpoints do filho
+
+| Método | Rota | Acesso | O que faz |
+|---|---|---|---|
+| `GET` | `/my-tasks` | **token `CHILD`** | O que este filho pode fazer agora (US06) |
+| `POST` | `/my-tasks/{id}/claim` | **token `CHILD`** | Pega uma tarefa pública (US07a) |
+| `POST` | `/my-tasks/{id}/complete` | **token `CHILD`** | Envia para aprovação (US07) |
+
+Recurso separado de `/tasks` de propósito: o pai vê todas as tarefas da família com quem
+está em cada uma, o filho vê só o que pode fazer. Pegar uma tarefa pública que outro filho
+já pegou responde **409**; a tarefa individual de um irmão responde **404**, como qualquer
+tarefa que não existe.
+
 Qualquer outra rota é protegida por padrão.
 
 Criar uma conta:
@@ -281,6 +294,7 @@ cp .env.example .env.local
 | `/dashboard` | **token** | Painel com os dados de `GET /auth/me`; ramifica por papel (US03) |
 | `/children` | **token `PARENT`** | Cadastrar e listar filhos (US02) |
 | `/tasks` | **token `PARENT`** | Criar e listar tarefas (US05a, US05b) |
+| `/my-tasks` | **token `CHILD`** | Pegar e concluir tarefas (US06, US07, US07a) |
 
 Acessar `/dashboard` sem sessão redireciona para `/login`. O token fica no `localStorage`,
 então recarregar a página não derruba a sessão — a identidade é sempre reconfirmada no
